@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+    --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+    --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+    /* Balanced Medium Roasted-Coffee Brown Theme with Creamy Latte Cards (WCAG AA Verified) */
+    --theme-bg-canvas: #593a29;
+    --theme-bg-latte: #6a4632;
+    --theme-bg-oat: #7c533c;
+    --theme-bg-card: #f4e6d6;
+    --theme-bg-card-alt: #e8d3bd;
+    --theme-bg-nav: rgba(66, 42, 30, 0.9);
+    --theme-bg-nav-scrolled: rgba(54, 34, 24, 0.96);
+    --theme-bg-journey: #142115;
+    --theme-bg-journey-card: #1b2d1c;
+
+    --theme-accent: #eac18e;
+    --theme-accent-hover: #f4d3a8;
+    --theme-accent-soft: #c79a6b;
+    --theme-accent-journey: #9ec47c;
+
+    --theme-btn-surface: #633a22;
+    --theme-btn-surface-hover: #4d2c19;
+    --theme-ink-on-btn-surface: #fff8f0;
+
+    --theme-ink: #fff7ee;
+    --theme-ink-secondary: #f3e0ce;
+    --theme-ink-accent: #fad49e;
+    --theme-ink-on-accent: #29160c;
+
+    --theme-card-ink: #2a170e;
+    --theme-card-ink-secondary: #543524;
+    --theme-card-ink-accent: #6e3e22;
+    --theme-card-border: #d9be9f;
+
+    --theme-border: rgba(244, 230, 214, 0.24);
+    --theme-border-strong: rgba(244, 230, 214, 0.42);
+
+    /* Alias tokens */
+    --color-delta-cocoa: var(--theme-bg-latte);
+    --color-delta-roast: var(--theme-bg-oat);
+    --color-delta-silk: var(--theme-ink);
+    --color-delta-peach: var(--theme-ink-secondary);
+    --color-delta-forest: var(--theme-bg-journey);
+    --color-delta-sage: var(--theme-accent-journey);
+    --color-delta-porcelain: var(--theme-bg-canvas);
+    --color-gold: var(--theme-accent);
+    --ease-delta: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+  }
+
+  html {
+    scroll-behavior: auto;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Pre-hydration first-visit Delta-style intro curtain (hidden automatically on refresh; never locks scroll) */
+  .ld-intro-curtain {
+    display: none;
+  }
+
+  html[data-ld-intro="1"] .ld-intro-curtain {
+    display: flex;
+  }
+
+  body {
+    background-color: var(--theme-bg-canvas);
+    color: var(--theme-ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttery-smooth 380ms expo-out scroll reveals */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    transform 0.38s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-reveal].is-visible,
+[data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle cursor-tracking radial spotlight glow (zero React re-renders) */
+.ld-spotlight-card {
+  position: relative;
+}
+
+.ld-spotlight-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(200, 155, 84, 0.14),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.ld-spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Delta-inspired micro-scale CTA & smooth slide-hover links */
+.delta-cta-btn {
+  transition:
+    transform 0.25s var(--ease-delta),
+    background-color 0.25s var(--ease-delta),
+    border-color 0.25s var(--ease-delta),
+    color 0.25s var(--ease-delta),
+    box-shadow 0.25s var(--ease-delta);
+}
+
+.delta-cta-btn:hover {
+  transform: scale(1.03);
+}
+
+.delta-cta-btn:active {
+  transform: scale(0.98);
+}
+
+.delta-link-hover {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+  transition:
+    color 0.25s var(--ease-delta),
+    transform 0.25s var(--ease-delta);
+}
+
+.delta-link-hover:hover {
+  transform: translateX(4px);
+}
+
+/* Subtle Delta-style warm editorial grain */
+.grain-overlay {
+  background-image: radial-gradient(rgba(237, 209, 189, 0.08) 1px, transparent 0);
+  background-size: 26px 26px;
+}
+
+@keyframes steam-rise {
+  0% {
+    transform: translateY(8px) scaleX(0.95);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-48px) scaleX(1.18);
+    opacity: 0;
+  }
+}
+
+.animate-steam-1 {
+  animation: steam-rise 3.4s ease-in-out infinite;
+}
+
+.animate-steam-2 {
+  animation: steam-rise 4.1s ease-in-out 0.9s infinite;
+}
+
+.animate-steam-3 {
+  animation: steam-rise 3.8s ease-in-out 1.7s infinite;
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-steam-1,
+  .animate-steam-2,
+  .animate-steam-3,
+  .animate-float-slow {
+    animation: none !important;
+  }
+
+  .delta-cta-btn,
+  .delta-link-hover,
+  [data-reveal] {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Custom warm-latte scrollbars */
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--theme-bg-latte);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--theme-border-strong);
+  border-radius: 999px;
+  border: 2px solid var(--theme-bg-latte);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-accent);
+}

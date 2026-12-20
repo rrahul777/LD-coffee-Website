@@ -1,47 +1,17 @@
 {
-  "name": "ld-coffee-website",
+  "name": "ld-coffee-works-monorepo",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "process-assets": "node scripts/process-initial-assets.mjs",
-    "seed": "npx tsx scripts/seed.ts"
-  },
-  "dependencies": {
-    "@imgly/background-removal-node": "^1.4.5",
-    "@react-three/drei": "^10.0.0",
-    "@react-three/fiber": "^9.1.0",
-    "bcryptjs": "^2.4.3",
-    "framer-motion": "^12.4.7",
-    "gsap": "^3.12.7",
-    "jose": "^5.9.6",
-    "lucide-react": "^0.475.0",
-    "mongoose": "^8.10.1",
-    "next": "^15.2.4",
-    "nodemailer": "^6.10.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "sharp": "^0.33.5",
-    "three": "^0.173.0",
-    "zod": "^3.24.2"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.0.9",
-    "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^22.13.4",
-    "@types/nodemailer": "^6.4.17",
-    "@types/react": "^19.0.10",
-    "@types/react-dom": "^19.0.4",
-    "@types/three": "^0.173.0",
-    "eslint": "^9.21.0",
-    "eslint-config-next": "^15.2.4",
-    "postcss": "^8.5.3",
-    "tailwindcss": "^4.0.9",
-    "tsx": "^4.19.3",
-    "typescript": "^5.7.3"
+    "install:all": "npm --prefix backend install --legacy-peer-deps && npm --prefix frontend install --legacy-peer-deps",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "node -e \"const { spawn } = require('child_process'); const b = spawn('npm', ['--prefix', 'backend', 'run', 'dev'], { stdio: 'inherit', shell: true }); const f = spawn('npm', ['--prefix', 'frontend', 'run', 'dev'], { stdio: 'inherit', shell: true }); const stop = () => { b.kill(); f.kill(); process.exit(0); }; process.on('SIGINT', stop); process.on('SIGTERM', stop);\"",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "start": "node -e \"const { spawn } = require('child_process'); const b = spawn('npm', ['--prefix', 'backend', 'run', 'start'], { stdio: 'inherit', shell: true }); const f = spawn('npm', ['--prefix', 'frontend', 'run', 'start'], { stdio: 'inherit', shell: true }); const stop = () => { b.kill(); f.kill(); process.exit(0); }; process.on('SIGINT', stop); process.on('SIGTERM', stop);\"",
+    "seed": "npm --prefix backend run seed",
+    "process-assets": "npm --prefix backend run process-assets",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "lint": "npm --prefix frontend run lint"
   }
 }
