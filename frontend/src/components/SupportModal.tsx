@@ -165,7 +165,12 @@ export function SupportModal({
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={settings.logoUrl || "/media/logo-transparent.png"}
+                  src={
+                    !settings.logoUrl ||
+                    settings.logoUrl === "/media/logo-transparent.png"
+                      ? "/media/logo-transparent-ui.webp"
+                      : settings.logoUrl
+                  }
                   alt={settings.brandName}
                   className="h-9 w-auto object-contain"
                 />

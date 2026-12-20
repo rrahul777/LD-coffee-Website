@@ -14,7 +14,9 @@ const STAGE_ICONS = [Leaf, Flame, Package, Sparkles, Cpu, Coffee];
 export function CoffeeJourneySection() {
   const wrapperRef = useRef<HTMLElement | null>(null);
   const orbitRingRef = useRef<SVGSVGElement | null>(null);
+  const orbitTrackerRef = useRef<SVGGElement | null>(null);
   const progressCircleRef = useRef<SVGCircleElement | null>(null);
+  const medallionRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const lastStageRef = useRef(0);
   const [activeStage, setActiveStage] = useState(0);
@@ -47,8 +49,15 @@ export function CoffeeJourneySection() {
 
             if (orbitRingRef.current) {
               orbitRingRef.current.style.transform = `rotate(${(
-                self.progress * 180
+                self.progress * 240
               ).toFixed(1)}deg)`;
+            }
+
+            if (orbitTrackerRef.current) {
+              orbitTrackerRef.current.setAttribute(
+                "transform",
+                `rotate(${(self.progress * 360).toFixed(1)} 210 210)`
+              );
             }
 
             if (progressCircleRef.current) {
@@ -56,6 +65,13 @@ export function CoffeeJourneySection() {
               progressCircleRef.current.style.strokeDashoffset = String(
                 circumference * (1 - self.progress)
               );
+            }
+
+            if (medallionRef.current) {
+              const wave = Math.sin(self.progress * Math.PI * 4);
+              const scale = 1 + Math.abs(wave) * 0.035;
+              const y = wave * 4;
+              medallionRef.current.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
             }
           },
         });
@@ -87,9 +103,9 @@ export function CoffeeJourneySection() {
     <section
       id="journey"
       ref={wrapperRef}
-      className="relative h-[230vh] border-t border-[#9EC47C]/20 bg-[#142115] text-[#EDD1BD] sm:h-[245vh] lg:h-[260vh]"
+      className="relative h-[300vh] border-t border-[#9EC47C]/20 bg-[#142115] text-[#EDD1BD] sm:h-[260vh] lg:h-[270vh]"
     >
-      <div className="sticky top-0 flex min-h-[100svh] flex-col justify-center overflow-hidden py-8 sm:py-14 lg:py-16">
+      <div className="sticky top-0 flex h-[100svh] max-h-[100svh] flex-col justify-center overflow-hidden py-4 sm:py-10 lg:py-14">
         {/* Lightweight CSS Radial Botanical Glow */}
         <div
           aria-hidden="true"
@@ -102,25 +118,28 @@ export function CoffeeJourneySection() {
 
         <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Clean Section Heading ONLY */}
-          <div className="border-b border-[#9EC47C]/20 pb-3 sm:pb-5">
+          <div
+            data-reveal="up"
+            className="border-b border-[#9EC47C]/20 pb-2.5 sm:pb-4"
+          >
             <p className="text-[10px] font-bold tracking-[0.26em] text-[#9EC47C] uppercase sm:text-xs">
               The Journey of Coffee
             </p>
-            <h2 className="font-editorial mt-1 text-2xl font-bold text-[#EDD1BD] sm:mt-1.5 sm:text-4xl lg:text-5xl">
+            <h2 className="font-editorial mt-0.5 text-xl font-bold text-[#EDD1BD] sm:mt-1.5 sm:text-4xl lg:text-5xl">
               Crafted From Mountain Root to Commercial Cup
             </h2>
           </div>
 
           {/* Main Stage Canvas */}
-          <div className="mt-4 grid grid-cols-1 items-center gap-4 sm:mt-8 sm:gap-8 lg:grid-cols-12">
+          <div className="mt-3 grid grid-cols-1 items-center gap-3 sm:mt-7 sm:gap-8 lg:grid-cols-12">
             {/* Left: Stage Narrative + 6-Stage Index Grid */}
             <div className="order-2 lg:order-1 lg:col-span-6">
               <div className="flex items-center gap-2.5 sm:gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#9EC47C]/35 bg-[#1B2D1C] text-[#9EC47C] sm:h-11 sm:w-11">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#9EC47C]/35 bg-[#1B2D1C] text-[#9EC47C] sm:h-11 sm:w-11">
                   <ActiveIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                 </span>
                 <div>
-                  <p className="font-tabular text-[11px] font-bold tracking-[0.2em] text-[#9EC47C] uppercase sm:text-xs sm:tracking-[0.24em]">
+                  <p className="font-tabular text-[11px] font-bold tracking-[0.18em] text-[#9EC47C] uppercase sm:text-xs sm:tracking-[0.24em]">
                     Stage {stage.step} / 06 &bull; {stage.label}
                   </p>
                   <div className="mt-1 h-1 w-28 overflow-hidden rounded-full bg-[#9EC47C]/20 sm:mt-1.5 sm:w-36">
@@ -134,25 +153,25 @@ export function CoffeeJourneySection() {
                 </div>
               </div>
 
-              <div className="mt-3 min-h-[104px] sm:mt-5 sm:min-h-[155px]">
-                <AnimatePresence mode="wait">
+              <div className="relative mt-2 min-h-[84px] sm:mt-4 sm:min-h-[148px]">
+                <AnimatePresence mode="popLayout" initial={false}>
                   <motion.div
                     key={stage.id}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
-                    transition={{ duration: prefersReducedMotion ? 0 : 0.24 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
                   >
                     <span
                       aria-hidden="true"
-                      className="font-editorial block text-3xl leading-none font-bold text-[#9EC47C]/22 sm:text-6xl"
+                      className="font-editorial block text-2xl leading-none font-bold text-[#9EC47C]/25 sm:text-5xl"
                     >
                       {stage.step}
                     </span>
-                    <h3 className="font-editorial -mt-2 text-2xl leading-[1.04] font-bold text-[#F5EFE6] sm:-mt-3 sm:text-5xl xl:text-[3.8rem]">
+                    <h3 className="font-editorial -mt-1.5 text-xl leading-[1.06] font-bold text-[#F5EFE6] sm:-mt-3 sm:text-5xl xl:text-[3.8rem]">
                       {stage.title}
                     </h3>
-                    <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-[#C9D8BD] sm:mt-3 sm:text-base">
+                    <p className="mt-1 line-clamp-2 max-w-lg text-xs leading-relaxed text-[#C9D8BD] sm:mt-2.5 sm:line-clamp-none sm:text-base">
                       {stage.detail}
                     </p>
                   </motion.div>
@@ -160,7 +179,7 @@ export function CoffeeJourneySection() {
               </div>
 
               {/* Clean Responsive Stage Cards (Compact on mobile so sticky section never clips) */}
-              <div className="mt-3 grid grid-cols-3 gap-1.5 sm:mt-5 sm:gap-2 lg:grid-cols-3 xl:grid-cols-6">
+              <div className="mt-2.5 grid grid-cols-3 gap-1.5 sm:mt-5 sm:gap-2 lg:grid-cols-3 xl:grid-cols-6">
                 {COFFEE_JOURNEY_STAGES.map((st, idx) => {
                   const Icon = STAGE_ICONS[idx] ?? Leaf;
                   const active = idx === activeStage;
@@ -169,7 +188,7 @@ export function CoffeeJourneySection() {
                       key={st.id}
                       type="button"
                       onClick={() => handleSelectStage(idx)}
-                      className={`group flex flex-col items-start rounded-xl border p-2 text-left transition-colors duration-200 sm:p-2.5 ${
+                      className={`group flex flex-col items-start rounded-xl border p-1.5 text-left transition-all duration-200 active:scale-95 sm:p-2.5 ${
                         active
                           ? "border-[#E3EBD8] bg-[#E3EBD8] text-[#142115] shadow-md"
                           : "border-[#9EC47C]/25 bg-[#1B2D1C] text-[#EDD1BD] hover:border-[#9EC47C]/60 hover:bg-[#1F3521]"
@@ -204,7 +223,7 @@ export function CoffeeJourneySection() {
 
             {/* Right: Circular Orbital Ring + Smooth Stage Asset Transition */}
             <div className="order-1 relative flex items-center justify-center lg:order-2 lg:col-span-6">
-              <div className="relative flex h-[205px] w-[205px] items-center justify-center sm:h-[310px] sm:w-[310px] lg:h-[400px] lg:w-[400px]">
+              <div className="relative flex h-[172px] w-[172px] items-center justify-center sm:h-[300px] sm:w-[300px] lg:h-[390px] lg:w-[390px]">
                 <svg
                   ref={orbitRingRef}
                   viewBox="0 0 420 420"
@@ -216,10 +235,17 @@ export function CoffeeJourneySection() {
                     cy="210"
                     r="204"
                     fill="none"
-                    stroke="rgba(158,196,124,0.28)"
-                    strokeWidth="1.5"
+                    stroke="rgba(158,196,124,0.34)"
+                    strokeWidth="1.75"
                     strokeDasharray="8 10"
                   />
+                </svg>
+
+                <svg
+                  viewBox="0 0 420 420"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full"
+                >
                   <circle
                     ref={progressCircleRef}
                     cx="210"
@@ -227,7 +253,7 @@ export function CoffeeJourneySection() {
                     r="194"
                     fill="none"
                     stroke="#9EC47C"
-                    strokeWidth="2.5"
+                    strokeWidth="3"
                     strokeDasharray={2 * Math.PI * 194}
                     strokeDashoffset={
                       2 *
@@ -238,21 +264,41 @@ export function CoffeeJourneySection() {
                     strokeLinecap="round"
                     transform="rotate(-90 210 210)"
                   />
+                  <g
+                    ref={orbitTrackerRef}
+                    transform={`rotate(${(((activeStage + 1) / COFFEE_JOURNEY_STAGES.length) * 360).toFixed(1)} 210 210)`}
+                  >
+                    <circle
+                      cx="210"
+                      cy="16"
+                      r="7"
+                      fill="#9EC47C"
+                      opacity="0.35"
+                    />
+                    <circle cx="210" cy="16" r="4.2" fill="#E3EBD8" />
+                  </g>
                 </svg>
 
-                <div className="relative h-[82%] w-[82%] overflow-hidden rounded-full border border-[#9EC47C]/35 bg-[#1A2A1B] shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
-                  <AnimatePresence mode="wait">
+                <div
+                  ref={medallionRef}
+                  className="relative h-[82%] w-[82%] overflow-hidden rounded-full border border-[#9EC47C]/35 bg-[#1A2A1B] shadow-[0_24px_60px_rgba(0,0,0,0.45)] will-change-transform"
+                >
+                  <AnimatePresence mode="popLayout" initial={false}>
                     <motion.div
                       key={stage.image}
                       initial={
-                        prefersReducedMotion ? false : { opacity: 0, scale: 1.05 }
+                        prefersReducedMotion
+                          ? false
+                          : { opacity: 0, scale: 1.07 }
                       }
                       animate={{ opacity: 1, scale: 1 }}
                       exit={
-                        prefersReducedMotion ? undefined : { opacity: 0, scale: 0.97 }
+                        prefersReducedMotion
+                          ? undefined
+                          : { opacity: 0, scale: 0.96 }
                       }
-                      transition={{ duration: prefersReducedMotion ? 0 : 0.28 }}
-                      className="h-full w-full"
+                      transition={{ duration: prefersReducedMotion ? 0 : 0.24 }}
+                      className="absolute inset-0 h-full w-full"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -264,7 +310,7 @@ export function CoffeeJourneySection() {
                         decoding="async"
                         className={`h-full w-full ${
                           stage.isContainedAsset
-                            ? "bg-[radial-gradient(circle,#263B28,#142115)] object-contain p-5 sm:p-7"
+                            ? "bg-[radial-gradient(circle,#263B28,#142115)] object-contain p-4 sm:p-7"
                             : "object-cover"
                         }`}
                       />

@@ -132,7 +132,7 @@ export function Footer({ settings }: { settings: SiteSettingsDTO }) {
                   rel="noopener noreferrer"
                   aria-label="WhatsApp"
                   title={settings.whatsappDisplay}
-                  className="delta-cta-btn flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:scale-110 hover:border-[var(--theme-accent)]"
+                  className="delta-cta-btn flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:scale-110 hover:border-[var(--theme-accent)] active:scale-95"
                 >
                   <WhatsAppLogo className="h-7 w-7" />
                 </a>
@@ -142,7 +142,7 @@ export function Footer({ settings }: { settings: SiteSettingsDTO }) {
                   rel="noopener noreferrer"
                   aria-label="Facebook"
                   title="Facebook"
-                  className="delta-cta-btn flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:scale-110 hover:border-[var(--theme-accent)]"
+                  className="delta-cta-btn flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:scale-110 hover:border-[var(--theme-accent)] active:scale-95"
                 >
                   <FacebookLogo className="h-7 w-7" />
                 </a>
@@ -152,7 +152,7 @@ export function Footer({ settings }: { settings: SiteSettingsDTO }) {
                   rel="noopener noreferrer"
                   aria-label="Instagram"
                   title="Instagram"
-                  className="delta-cta-btn flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:scale-110 hover:border-[var(--theme-accent)]"
+                  className="delta-cta-btn flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:scale-110 hover:border-[var(--theme-accent)] active:scale-95"
                 >
                   <InstagramLogo className="h-7 w-7" />
                 </a>
@@ -166,7 +166,7 @@ export function Footer({ settings }: { settings: SiteSettingsDTO }) {
                   rel="noopener noreferrer"
                   aria-label="Gmail"
                   title={settings.supportEmail}
-                  className="delta-cta-btn flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:scale-110 hover:border-[var(--theme-accent)]"
+                  className="delta-cta-btn flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg-card)] hover:scale-110 hover:border-[var(--theme-accent)] active:scale-95"
                 >
                   <GmailLogo className="h-7 w-7" />
                 </a>

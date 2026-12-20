@@ -76,6 +76,7 @@ export function HeroSection({
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [isInView, setIsInView] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
 
   const safeIndex =
     slideshowProducts.length > 0 ? activeSlide % slideshowProducts.length : 0;
@@ -88,7 +89,7 @@ export function HeroSection({
       (entries) => {
         setIsInView(Boolean(entries[0]?.isIntersecting));
       },
-      { threshold: 0.05 }
+      { threshold: 0.02 }
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -102,7 +103,7 @@ export function HeroSection({
       setActiveSlide((prev) => (prev + 1) % slideshowProducts.length);
     }, 3000);
     return () => window.clearInterval(timer);
-  }, [prefersReducedMotion, isInView, slideshowProducts.length]);
+  }, [prefersReducedMotion, isInView, slideshowProducts.length, activeSlide]);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -113,10 +114,12 @@ export function HeroSection({
     target: craftSectionRef,
     offset: ["start end", "end start"],
   });
-  const scrollParallaxY = useTransform(scrollYProgress, [0, 1], [16, -16]);
+  const scrollParallaxY = useTransform(scrollYProgress, [0, 0.5, 1], [34, 0, -34]);
+  const scrollScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.91, 1.03, 0.94]);
+  const scrollRotate = useTransform(scrollYProgress, [0, 0.5, 1], [-2.5, 0, 2.5]);
 
   const handleParallaxMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || e.pointerType === "touch") return;
     const rect = e.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
@@ -128,6 +131,25 @@ export function HeroSection({
   const resetParallax = () => {
     mouseX.set(0);
     mouseY.set(0);
+  };
+
+  const handleStageTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleStageTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null || slideshowProducts.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const dx = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(dx) < 36) return;
+    if (dx < 0) {
+      setActiveSlide((prev) => (prev + 1) % slideshowProducts.length);
+    } else {
+      setActiveSlide(
+        (prev) => (prev - 1 + slideshowProducts.length) % slideshowProducts.length
+      );
+    }
   };
 
   const currentHasTiers =
@@ -158,22 +180,34 @@ export function HeroSection({
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <div className="hero-delta-reveal mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-[#FAF4EB]/45 bg-[#4B2E1E]/68 px-3.5 py-1 text-[10px] font-bold tracking-[0.2em] text-[#FFFBF5] uppercase backdrop-blur-sm sm:text-[11px]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F5D6B8]" />
+            <div
+              style={{ "--hero-delay": "0ms" } as React.CSSProperties}
+              className="hero-delta-reveal mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-[#FAF4EB]/45 bg-[#4B2E1E]/68 px-3.5 py-1 text-[10px] font-bold tracking-[0.2em] text-[#FFFBF5] uppercase backdrop-blur-sm sm:text-[11px]"
+            >
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#F5D6B8]" />
               {settings.heroEyebrow}
             </div>
 
             <div className="overflow-hidden">
-              <h1 className="hero-editorial-mask font-editorial text-3xl leading-[0.98] font-bold tracking-tight text-[#FFFBF5] drop-shadow-[0_4px_24px_rgba(40,22,12,0.75)] sm:text-5xl lg:text-[4.25rem]">
+              <h1
+                style={{ "--hero-delay": "90ms" } as React.CSSProperties}
+                className="hero-editorial-mask font-editorial text-3xl leading-[0.98] font-bold tracking-tight text-[#FFFBF5] drop-shadow-[0_4px_24px_rgba(40,22,12,0.75)] sm:text-5xl lg:text-[4.25rem]"
+              >
                 {settings.heroTitle}
               </h1>
             </div>
 
-            <p className="hero-delta-reveal mt-3.5 max-w-lg text-sm leading-relaxed text-[#FFFBF5]/95 drop-shadow-[0_2px_12px_rgba(40,22,12,0.8)] sm:text-base">
+            <p
+              style={{ "--hero-delay": "180ms" } as React.CSSProperties}
+              className="hero-delta-reveal mt-3.5 max-w-lg text-sm leading-relaxed text-[#FFFBF5]/95 drop-shadow-[0_2px_12px_rgba(40,22,12,0.8)] sm:text-base"
+            >
               {settings.heroSubtitle}
             </p>
 
-            <div className="hero-delta-reveal mt-6 flex flex-wrap items-center gap-3">
+            <div
+              style={{ "--hero-delay": "250ms" } as React.CSSProperties}
+              className="hero-delta-reveal mt-6 flex flex-wrap items-center gap-3"
+            >
               <a
                 href="#beans"
                 className="delta-cta-btn inline-flex min-h-[46px] items-center rounded-full bg-[var(--theme-bg-card)] px-6 text-xs font-extrabold tracking-wider text-[var(--theme-card-ink)] uppercase shadow-xl hover:bg-white"
@@ -184,12 +218,15 @@ export function HeroSection({
           </div>
 
           {/* Compact Bottom Chapter Strip (01 / 02 / 03) */}
-          <div className="hero-delta-reveal mt-7 grid grid-cols-1 gap-2.5 border-t border-white/25 pt-4 sm:grid-cols-3">
+          <div
+            style={{ "--hero-delay": "330ms" } as React.CSSProperties}
+            className="hero-delta-reveal mt-7 grid grid-cols-1 gap-2.5 border-t border-white/25 pt-4 sm:grid-cols-3"
+          >
             {HERO_CHAPTER_PREVIEWS.map((chapter) => (
               <a
                 key={chapter.step}
                 href={chapter.href}
-                className="group flex items-center gap-3 rounded-xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)]/95 p-2 text-[var(--theme-card-ink)] shadow-lg backdrop-blur-sm transition-colors duration-200 hover:border-[var(--theme-accent)] hover:bg-white"
+                className="group flex items-center gap-3 rounded-xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)]/95 p-2 text-[var(--theme-card-ink)] shadow-lg backdrop-blur-sm transition-all duration-200 hover:border-[var(--theme-accent)] hover:bg-white active:scale-[0.98]"
               >
                 <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-[var(--theme-card-border)] bg-[var(--theme-bg-card-alt)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -210,7 +247,7 @@ export function HeroSection({
                     {chapter.label}
                   </span>
                 </div>
-                <ArrowRight className="mr-1 h-3.5 w-3.5 shrink-0 text-[var(--theme-card-ink-accent)] transition-transform duration-200 group-hover:translate-x-1" />
+                <ArrowRight className="mr-1 h-3.5 w-3.5 shrink-0 text-[var(--theme-card-ink-accent)] transition-transform duration-200 group-hover:translate-x-1 sm:animate-none animate-swipe-nudge" />
               </a>
             ))}
           </div>
@@ -223,7 +260,7 @@ export function HeroSection({
         ref={craftSectionRef}
         onPointerMove={handleParallaxMove}
         onPointerLeave={resetParallax}
-        className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden border-t border-[var(--theme-border)] bg-gradient-to-b from-[var(--theme-bg-latte)] via-[var(--theme-bg-canvas)] to-[var(--theme-bg-latte)] pt-24 pb-14 text-[var(--theme-ink)] sm:pt-28 sm:pb-20 lg:py-24"
+        className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden border-t border-[var(--theme-border)] bg-gradient-to-b from-[var(--theme-bg-latte)] via-[var(--theme-bg-canvas)] to-[var(--theme-bg-latte)] pt-16 pb-10 text-[var(--theme-ink)] sm:pt-24 sm:pb-16 lg:py-24"
       >
         <div
           aria-hidden="true"
@@ -231,7 +268,10 @@ export function HeroSection({
         />
 
         <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-4">
+          <div
+            data-reveal="up"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-3 sm:mb-8 sm:pb-4"
+          >
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--theme-border-strong)] bg-[#482D1E]/75 px-3.5 py-1 text-[10px] font-bold tracking-[0.22em] text-[var(--theme-ink-accent)] uppercase">
               <Sparkles className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
               {settings.brandName} &bull; Featured Collection Showcase
@@ -239,10 +279,14 @@ export function HeroSection({
           </div>
 
           {currentProduct ? (
-            <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12">
+            <div className="grid grid-cols-1 items-center gap-4 sm:gap-8 lg:grid-cols-12">
               {/* Left Side: Animated Synchronized Product Details */}
-              <div className="order-2 flex flex-col justify-center lg:order-1 lg:col-span-6">
-                <div className="min-h-[290px] sm:min-h-[320px]">
+              <div
+                data-reveal="up"
+                style={{ "--reveal-delay": "90ms" } as React.CSSProperties}
+                className="order-2 flex flex-col justify-center lg:order-1 lg:col-span-6"
+              >
+                <div className="min-h-[215px] sm:min-h-[300px]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={currentProduct._id}
@@ -254,33 +298,33 @@ export function HeroSection({
                         prefersReducedMotion ? undefined : { opacity: 0, y: -10 }
                       }
                       transition={{
-                        duration: prefersReducedMotion ? 0 : 0.55,
+                        duration: prefersReducedMotion ? 0 : 0.42,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                     >
-                      <p className="text-[11px] font-bold tracking-[0.22em] text-[var(--theme-ink-accent)] uppercase">
+                      <p className="text-[10px] font-bold tracking-[0.2em] text-[var(--theme-ink-accent)] uppercase sm:text-[11px] sm:tracking-[0.22em]">
                         {currentProduct.brand || settings.brandName}
                         {currentProduct.modelNumber
                           ? ` • ${currentProduct.modelNumber}`
                           : ` • ${currentProduct.categoryLabel}`}
                       </p>
 
-                      <h2 className="font-editorial mt-2.5 text-3xl leading-[1.04] font-bold text-[var(--theme-ink)] sm:text-5xl">
+                      <h2 className="font-editorial mt-1.5 text-2xl leading-[1.06] font-bold text-[var(--theme-ink)] sm:mt-2.5 sm:text-5xl">
                         {currentProduct.name}
                       </h2>
 
-                      <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--theme-ink-secondary)] sm:text-base">
+                      <p className="mt-2 line-clamp-3 max-w-xl text-xs leading-relaxed text-[var(--theme-ink-secondary)] sm:mt-3 sm:line-clamp-none sm:text-base">
                         {currentProduct.description || currentProduct.subtitle}
                       </p>
 
-                      <div className="mt-5 flex flex-wrap items-center gap-4 rounded-2xl border border-[var(--theme-border)] bg-[#462B1D]/75 px-4 py-3.5 sm:max-w-md">
+                      <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--theme-border)] bg-[#462B1D]/75 px-3.5 py-2.5 sm:mt-5 sm:max-w-md sm:gap-4 sm:px-4 sm:py-3.5">
                         <div>
-                          <p className="text-[10px] font-bold tracking-[0.18em] text-[var(--theme-ink-accent)] uppercase">
+                          <p className="text-[9px] font-bold tracking-[0.18em] text-[var(--theme-ink-accent)] uppercase sm:text-[10px]">
                             {currentHasTiers
                               ? "Starting Price"
                               : "Commercial Price"}
                           </p>
-                          <p className="font-tabular text-2xl font-extrabold text-[var(--theme-ink)]">
+                          <p className="font-tabular text-xl font-extrabold text-[var(--theme-ink)] sm:text-2xl">
                             {formatClientPrice(
                               currentPriceNpr,
                               currency,
@@ -288,13 +332,13 @@ export function HeroSection({
                             )}
                           </p>
                           {currency === "NPR" && (
-                            <p className="font-tabular text-xs font-semibold text-[var(--theme-ink-secondary)]">
+                            <p className="font-tabular text-[11px] font-semibold text-[var(--theme-ink-secondary)] sm:text-xs">
                               {formatClientNepaliSymbol(currentPriceNpr)}
                             </p>
                           )}
                         </div>
 
-                        <div className="border-l border-[var(--theme-border)] pl-4 text-xs text-[var(--theme-ink-secondary)]">
+                        <div className="border-l border-[var(--theme-border)] pl-3 text-[11px] text-[var(--theme-ink-secondary)] sm:pl-4 sm:text-xs">
                           {currentHasTiers ? (
                             <span>
                               Options:{" "}
@@ -316,11 +360,11 @@ export function HeroSection({
                         </div>
                       </div>
 
-                      <div className="mt-6 flex flex-wrap items-center gap-3">
+                      <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3">
                         <button
                           type="button"
                           onClick={() => onSelectProduct(currentProduct)}
-                          className="delta-cta-btn inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--theme-accent)] px-6 text-xs font-extrabold tracking-wider text-[var(--theme-ink-on-accent)] uppercase shadow-md hover:bg-[var(--theme-accent-hover)]"
+                          className="delta-cta-btn inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[var(--theme-accent)] px-5 text-xs font-extrabold tracking-wider text-[var(--theme-ink-on-accent)] uppercase shadow-md hover:bg-[var(--theme-accent-hover)] sm:min-h-[46px] sm:px-6"
                         >
                           <Eye className="h-4 w-4" />
                           View Product Details
@@ -332,7 +376,7 @@ export function HeroSection({
                               ? "#machines"
                               : "#beans"
                           }
-                          className="delta-cta-btn inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[var(--theme-border-strong)] bg-[#482D1E]/70 px-5 text-xs font-bold tracking-wider text-[var(--theme-ink)] uppercase hover:border-[var(--theme-accent)]"
+                          className="delta-cta-btn inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[var(--theme-border-strong)] bg-[#482D1E]/70 px-4 text-xs font-bold tracking-wider text-[var(--theme-ink)] uppercase hover:border-[var(--theme-accent)] sm:min-h-[46px] sm:px-5"
                         >
                           Browse Catalog
                           <ArrowRight className="h-3.5 w-3.5" />
@@ -342,10 +386,10 @@ export function HeroSection({
                   </AnimatePresence>
                 </div>
 
-                {/* Clickable Dot Indicators */}
+                {/* Clickable Dot Indicators with Live 3s Progress Bar */}
                 {slideshowProducts.length > 1 && (
                   <div
-                    className="mt-6 flex flex-wrap items-center gap-2"
+                    className="mt-4 flex flex-wrap items-center gap-1.5 sm:mt-6 sm:gap-2"
                     role="tablist"
                     aria-label="Featured products selector"
                   >
@@ -359,15 +403,37 @@ export function HeroSection({
                           aria-selected={active}
                           aria-label={`Show ${item.name}`}
                           onClick={() => setActiveSlide(idx)}
-                          className="group inline-flex h-7 min-w-[28px] items-center justify-center rounded-full px-1"
+                          className="group inline-flex h-7 min-w-[26px] items-center justify-center rounded-full px-1"
                         >
                           <span
-                            className={`h-2.5 rounded-full transition-all duration-300 ${
+                            className={`relative h-2.5 overflow-hidden rounded-full transition-all duration-300 ${
                               active
-                                ? "w-8 bg-[var(--theme-accent)]"
+                                ? "w-9 bg-[var(--theme-border-strong)]"
                                 : "w-2.5 bg-[var(--theme-border-strong)] group-hover:bg-[var(--theme-ink)]"
                             }`}
-                          />
+                          >
+                            {active && (
+                              <motion.span
+                                key={`prog-${safeIndex}-${isInView}`}
+                                initial={
+                                  prefersReducedMotion
+                                    ? { width: "100%" }
+                                    : { width: "0%" }
+                                }
+                                animate={
+                                  isInView && !prefersReducedMotion
+                                    ? { width: "100%" }
+                                    : { width: "100%" }
+                                }
+                                transition={{
+                                  duration:
+                                    isInView && !prefersReducedMotion ? 3 : 0,
+                                  ease: "linear",
+                                }}
+                                className="absolute inset-y-0 left-0 rounded-full bg-[var(--theme-accent)]"
+                              />
+                            )}
+                          </span>
                         </button>
                       );
                     })}
@@ -375,32 +441,48 @@ export function HeroSection({
                 )}
               </div>
 
-              {/* Right Side: Smooth Animated Studio Slideshow Frame + Multi-Product Thumbnails */}
-              <div className="order-1 relative flex flex-col items-center justify-center gap-4 lg:order-2 lg:col-span-6">
+              {/* Right Side: Smooth Animated Studio Slideshow Frame */}
+              <div
+                onTouchStart={handleStageTouchStart}
+                onTouchEnd={handleStageTouchEnd}
+                className="order-1 relative flex flex-col items-center justify-center gap-3 lg:order-2 lg:col-span-6"
+              >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute h-[74%] w-[74%] rounded-full bg-[radial-gradient(circle,rgba(234,193,142,0.18)_0%,transparent_70%)]"
+                  className="pointer-events-none absolute h-[74%] w-[74%] rounded-full bg-[radial-gradient(circle,rgba(234,193,142,0.22)_0%,transparent_70%)]"
+                />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute h-[200px] w-[200px] rounded-full border border-dashed border-[var(--theme-accent)]/25 sm:h-[320px] sm:w-[320px] lg:h-[370px] lg:w-[370px] ${
+                    prefersReducedMotion ? "" : "animate-spin-slow"
+                  }`}
                 />
 
                 <motion.div
                   style={
-                    prefersReducedMotion ? undefined : { y: scrollParallaxY }
+                    prefersReducedMotion
+                      ? undefined
+                      : {
+                          y: scrollParallaxY,
+                          scale: scrollScale,
+                          rotate: scrollRotate,
+                        }
                   }
-                  className="relative w-full max-w-[460px]"
+                  className="relative w-full max-w-[300px] sm:max-w-[430px] lg:max-w-[460px]"
                 >
-                  <motion.div
-                    style={
-                      prefersReducedMotion
-                        ? undefined
-                        : { x: springMouseX, y: springMouseY }
-                    }
-                    className={prefersReducedMotion ? "" : "animate-float-slow"}
-                  >
+                  <div className={prefersReducedMotion ? "" : "animate-float-slow"}>
+                    <motion.div
+                      style={
+                        prefersReducedMotion
+                          ? undefined
+                          : { x: springMouseX, y: springMouseY }
+                      }
+                    >
                     <button
                       type="button"
                       onClick={() => onSelectProduct(currentProduct)}
                       aria-label={`Open full details for ${currentProduct.name}`}
-                      className="group relative flex h-[340px] w-full items-center justify-center rounded-3xl bg-transparent p-0 sm:h-[430px] lg:h-[480px]"
+                      className="group relative flex h-[215px] w-full items-center justify-center rounded-3xl bg-transparent p-0 sm:h-[380px] lg:h-[460px]"
                     >
                       <AnimatePresence mode="wait">
                         <motion.div
@@ -408,16 +490,16 @@ export function HeroSection({
                           initial={
                             prefersReducedMotion
                               ? false
-                              : { opacity: 0, x: 40, scale: 0.94 }
+                              : { opacity: 0, x: 40, scale: 0.92 }
                           }
                           animate={{ opacity: 1, x: 0, scale: 1 }}
                           exit={
                             prefersReducedMotion
                               ? undefined
-                              : { opacity: 0, x: -40, scale: 0.96 }
+                              : { opacity: 0, x: -40, scale: 0.95 }
                           }
                           transition={{
-                            duration: prefersReducedMotion ? 0 : 0.55,
+                            duration: prefersReducedMotion ? 0 : 0.48,
                             ease: [0.22, 1, 0.36, 1],
                           }}
                           className="flex h-full w-full items-center justify-center"
@@ -427,13 +509,13 @@ export function HeroSection({
                               prefersReducedMotion
                                 ? undefined
                                 : {
-                                    y: [0, -7, 0, 5, 0],
-                                    scale: [1, 1.035, 1.01, 1.03, 1],
-                                    rotate: [0, 0.8, 0, -0.8, 0],
+                                    y: [0, -11, 0, 7, 0],
+                                    scale: [1, 1.045, 1.01, 1.035, 1],
+                                    rotate: [0, 1.6, 0, -1.6, 0],
                                   }
                             }
                             transition={{
-                              duration: 7,
+                              duration: 4.8,
                               repeat: Infinity,
                               ease: "easeInOut",
                             }}
@@ -466,7 +548,8 @@ export function HeroSection({
                         </motion.div>
                       </AnimatePresence>
                     </button>
-                  </motion.div>
+                    </motion.div>
+                  </div>
                 </motion.div>
               </div>
             </div>

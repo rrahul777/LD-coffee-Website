@@ -16,6 +16,7 @@ export function HeroVideoBackground({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [disableVideo, setDisableVideo] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const disableVideoRef = useRef(false);
   const [activeSrc, setActiveSrc] = useState<string | null>(null);
   const [videoReady, setVideoReady] = useState(false);
@@ -29,6 +30,7 @@ export function HeroVideoBackground({
     ).connection;
 
     const syncMediaConfig = () => {
+      setReducedMotion(mqMotion.matches);
       const shouldDisable = mqMotion.matches || Boolean(navConn?.saveData);
       disableVideoRef.current = shouldDisable;
       setDisableVideo(shouldDisable);
@@ -37,7 +39,13 @@ export function HeroVideoBackground({
         setVideoReady(false);
         return;
       }
-      setActiveSrc(mqMobile.matches ? mobileSrc : src);
+      const nextSrc = mqMobile.matches ? mobileSrc : src;
+      setActiveSrc((prev) => {
+        if (prev !== nextSrc) {
+          setVideoReady(false);
+        }
+        return nextSrc;
+      });
     };
 
     // Yield one animation frame so the crisp LCP hero poster paints uncontested first
@@ -66,6 +74,7 @@ export function HeroVideoBackground({
     video.defaultMuted = true;
     video.playsInline = true;
     video.loop = true;
+    video.load();
 
     const shouldPlayNow = () =>
       !unmounted &&
@@ -229,7 +238,11 @@ export function HeroVideoBackground({
         height={720}
         fetchPriority="high"
         decoding="async"
-        className="h-full w-full object-cover object-center"
+        className={`h-full w-full object-cover object-center ${
+          !reducedMotion && (!videoReady || disableVideo)
+            ? "animate-hero-poster-drift"
+            : ""
+        }`}
       />
 
       {!disableVideo && activeSrc && (
@@ -241,7 +254,7 @@ export function HeroVideoBackground({
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
           disablePictureInPicture
           controls={false}
           aria-hidden="true"

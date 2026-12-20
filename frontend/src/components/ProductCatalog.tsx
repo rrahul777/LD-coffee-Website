@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useMemo } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Package,
   Cpu,
@@ -121,6 +121,7 @@ function CompactProductCard({
   delayMs?: number;
   onSelect: () => void;
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const hasTiers = product.weightTiers && product.weightTiers.length > 0;
   const startingPriceNpr = hasTiers
     ? Math.min(...product.weightTiers.map((t) => t.priceNpr))
@@ -139,10 +140,18 @@ function CompactProductCard({
       type="button"
       onClick={onSelect}
       onPointerMove={handlePointerMove}
-      data-reveal="up"
-      style={{ "--reveal-delay": `${delayMs}ms` } as React.CSSProperties}
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.985 }}
+      initial={
+        prefersReducedMotion ? false : { opacity: 0, y: 26, scale: 0.96 }
+      }
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{
+        duration: prefersReducedMotion ? 0 : 0.44,
+        delay: prefersReducedMotion ? 0 : Math.min(delayMs, 120) / 1000,
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.975 }}
       className={`ld-spotlight-card group flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-left transition-colors duration-300 sm:p-4 ${
         isDarkTheme
           ? "border-[var(--theme-card-border)] bg-[var(--theme-bg-card)] text-[var(--theme-card-ink)] shadow-[0_10px_28px_rgba(25,13,7,0.20)] hover:border-[var(--theme-accent)] hover:shadow-[0_16px_36px_rgba(25,13,7,0.28)]"
@@ -187,7 +196,7 @@ function CompactProductCard({
               alt={product.name}
               width={280}
               height={220}
-              loading="lazy"
+              loading="eager"
               decoding="async"
               className="max-h-full max-w-full rounded-lg object-contain drop-shadow-[0_10px_14px_rgba(40,22,12,0.20)] transition-transform duration-300 group-hover:scale-105"
             />
@@ -277,9 +286,9 @@ function ResponsiveProductTrack({
     <div>
       {items.length > 1 && (
         <p className="mb-3 flex items-center justify-end gap-1.5 text-[11px] font-bold tracking-[0.16em] text-[var(--theme-ink-accent)] uppercase sm:hidden">
-          <ChevronLeft className="h-3.5 w-3.5" />
+          <ChevronLeft className="h-3.5 w-3.5 animate-pulse" />
           Swipe cards
-          <ChevronRight className="h-3.5 w-3.5" />
+          <ChevronRight className="h-3.5 w-3.5 animate-swipe-nudge" />
         </p>
       )}
       <div
@@ -299,7 +308,7 @@ function ResponsiveProductTrack({
               currency={currency}
               rates={rates}
               isDarkTheme={isDarkTheme}
-              delayMs={idx * 65}
+              delayMs={idx * 75}
               onSelect={() => onSelectProduct(product)}
             />
           </div>
@@ -337,17 +346,6 @@ export function ProductCatalog({
     setBeansPage(1);
     setMachinesPage(1);
   }, [activeCategory, products]);
-
-  // Ensure paginated cards added on page switch are immediately marked revealed
-  useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>(
-      "#beans [data-reveal], #machines [data-reveal]"
-    );
-    for (const el of els) {
-      el.dataset.revealed = "true";
-      el.classList.add("is-visible");
-    }
-  }, [beansPage, machinesPage, activeCategory]);
 
   const categories = useMemo(() => {
     const map = new Map<string, string>();

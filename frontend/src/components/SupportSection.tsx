@@ -118,14 +118,18 @@ export function SupportSection({ settings }: { settings: SiteSettingsDTO }) {
             </p>
 
             {/* Pure Icon Logos Only */}
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div
+              data-reveal="up"
+              style={{ "--reveal-delay": "70ms" } as React.CSSProperties}
+              className="mt-6 flex flex-wrap items-center gap-3"
+            >
               <a
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
                 title={`WhatsApp: ${settings.whatsappDisplay}`}
-                className="delta-cta-btn flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)] shadow-sm hover:-translate-y-1 hover:border-[#25D366] hover:bg-[var(--theme-bg-card-alt)] hover:shadow-md"
+                className="delta-cta-btn flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)] shadow-sm hover:-translate-y-1 hover:border-[#25D366] hover:bg-[var(--theme-bg-card-alt)] hover:shadow-md active:scale-95"
               >
                 <WhatsAppLogo className="h-8 w-8" />
               </a>
@@ -136,7 +140,7 @@ export function SupportSection({ settings }: { settings: SiteSettingsDTO }) {
                 rel="noopener noreferrer"
                 aria-label="Facebook"
                 title="Facebook"
-                className="delta-cta-btn flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)] shadow-sm hover:-translate-y-1 hover:border-[#1877F2] hover:bg-[var(--theme-bg-card-alt)] hover:shadow-md"
+                className="delta-cta-btn flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)] shadow-sm hover:-translate-y-1 hover:border-[#1877F2] hover:bg-[var(--theme-bg-card-alt)] hover:shadow-md active:scale-95"
               >
                 <FacebookLogo className="h-8 w-8" />
               </a>
@@ -147,7 +151,7 @@ export function SupportSection({ settings }: { settings: SiteSettingsDTO }) {
                 rel="noopener noreferrer"
                 aria-label="Instagram"
                 title="Instagram"
-                className="delta-cta-btn flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)] shadow-sm hover:-translate-y-1 hover:border-[#D6249F] hover:bg-[var(--theme-bg-card-alt)] hover:shadow-md"
+                className="delta-cta-btn flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)] shadow-sm hover:-translate-y-1 hover:border-[#D6249F] hover:bg-[var(--theme-bg-card-alt)] hover:shadow-md active:scale-95"
               >
                 <InstagramLogo className="h-8 w-8" />
               </a>
@@ -158,13 +162,17 @@ export function SupportSection({ settings }: { settings: SiteSettingsDTO }) {
                 rel="noopener noreferrer"
                 aria-label="Gmail"
                 title={`Gmail: ${settings.supportEmail}`}
-                className="delta-cta-btn flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)] shadow-sm hover:-translate-y-1 hover:border-[#EA4335] hover:bg-[var(--theme-bg-card-alt)] hover:shadow-md"
+                className="delta-cta-btn flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)] shadow-sm hover:-translate-y-1 hover:border-[#EA4335] hover:bg-[var(--theme-bg-card-alt)] hover:shadow-md active:scale-95"
               >
                 <GmailLogo className="h-8 w-8" />
               </a>
             </div>
 
-            <div className="mt-6 space-y-3 rounded-2xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)] p-5 text-sm shadow-[0_10px_28px_rgba(25,13,7,0.18)]">
+            <div
+              data-reveal="up"
+              style={{ "--reveal-delay": "130ms" } as React.CSSProperties}
+              className="mt-6 space-y-3 rounded-2xl border border-[var(--theme-card-border)] bg-[var(--theme-bg-card)] p-5 text-sm shadow-[0_10px_28px_rgba(25,13,7,0.18)]"
+            >
               <div className="flex items-center gap-3 text-[var(--theme-card-ink)]">
                 <Phone className="h-4 w-4 shrink-0 text-[var(--theme-card-ink-accent)]" />
                 <span className="font-tabular font-bold">

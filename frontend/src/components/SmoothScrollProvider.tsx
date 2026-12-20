@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export function SmoothScrollProvider({
   children,
@@ -41,6 +42,24 @@ export function SmoothScrollProvider({
     };
     gsap.ticker.add(tick);
 
+    let lastViewportWidth = window.innerWidth;
+    let resizeRefreshTimer: ReturnType<typeof globalThis.setTimeout> | null =
+      null;
+    const onViewportWidthChange = () => {
+      if (window.innerWidth === lastViewportWidth) return;
+      lastViewportWidth = window.innerWidth;
+      if (resizeRefreshTimer !== null) {
+        globalThis.clearTimeout(resizeRefreshTimer);
+      }
+      resizeRefreshTimer = globalThis.setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 180);
+    };
+    window.addEventListener("resize", onViewportWidthChange, { passive: true });
+    window.addEventListener("orientationchange", onViewportWidthChange, {
+      passive: true,
+    });
+
     let idleHandle: number | null = null;
     let refreshTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
     const win = window as Window;
@@ -72,7 +91,12 @@ export function SmoothScrollProvider({
       if (refreshTimer !== null) {
         globalThis.clearTimeout(refreshTimer);
       }
+      if (resizeRefreshTimer !== null) {
+        globalThis.clearTimeout(resizeRefreshTimer);
+      }
       mq.removeEventListener("change", onMotionChange);
+      window.removeEventListener("resize", onViewportWidthChange);
+      window.removeEventListener("orientationchange", onViewportWidthChange);
       window.removeEventListener("scroll", onScroll);
       gsap.ticker.remove(tick);
       lenis.off("scroll", onScroll);
