@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 
 export default function StorefrontError({
@@ -10,9 +11,58 @@ export default function StorefrontError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const autoRetriedRef = useRef(false);
+
+  const handleRetry = useCallback(() => {
+    startTransition(() => {
+      // Server component errors require router.refresh() before reset() to re-fetch from backend
+      router.refresh();
+      reset();
+    });
+  }, [router, reset]);
+
   useEffect(() => {
     console.error("Application error boundary caught:", error);
   }, [error]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let attempts = 0;
+    const maxAttempts = 24;
+
+    const probeAndRecover = async () => {
+      if (cancelled || autoRetriedRef.current || attempts >= maxAttempts) {
+        return;
+      }
+      attempts += 1;
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        if (!cancelled && res.ok && !autoRetriedRef.current) {
+          autoRetriedRef.current = true;
+          handleRetry();
+          return;
+        }
+      } catch {
+        // Backend still starting; wait for next poll
+      }
+      if (!cancelled && attempts < maxAttempts) {
+        timer = setTimeout(() => {
+          void probeAndRecover();
+        }, 2500);
+      }
+    };
+
+    let timer = setTimeout(() => {
+      void probeAndRecover();
+    }, 2000);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [handleRetry]);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--theme-bg-canvas)] px-4 text-center text-[var(--theme-ink)]">
@@ -37,11 +87,12 @@ export default function StorefrontError({
         </p>
         <button
           type="button"
-          onClick={reset}
-          className="delta-cta-btn mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--theme-btn-surface)] px-6 text-xs font-extrabold tracking-wider text-[var(--theme-ink-on-btn-surface)] uppercase shadow-md hover:bg-[var(--theme-btn-surface-hover)]"
+          onClick={handleRetry}
+          disabled={isPending}
+          className="delta-cta-btn mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--theme-btn-surface)] px-6 text-xs font-extrabold tracking-wider text-[var(--theme-ink-on-btn-surface)] uppercase shadow-md hover:bg-[var(--theme-btn-surface-hover)] disabled:opacity-70"
         >
-          <RefreshCw className="h-4 w-4" />
-          Retry Connection
+          <RefreshCw className={`h-4 w-4 ${isPending ? "animate-spin" : ""}`} />
+          {isPending ? "Reconnecting..." : "Retry Connection"}
         </button>
       </div>
     </main>

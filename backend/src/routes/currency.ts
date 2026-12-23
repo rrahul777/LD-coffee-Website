@@ -6,6 +6,7 @@ import { Product } from "../models/Product.js";
 import { SiteSettings } from "../models/SiteSettings.js";
 import { computeEffectiveNprPrice, getEffectiveRates } from "../services/currency.js";
 import { requireAdmin } from "../middleware/auth.js";
+import { asyncHandler } from "../middleware/async-handler.js";
 import { invalidateStorefrontCache } from "../services/storefront-cache.js";
 
 const router = Router();
@@ -21,7 +22,7 @@ const currencyActionSchema = z.object({
     .optional(),
 });
 
-router.get("/", async (_req, res) => {
+router.get("/", asyncHandler(async (_req, res) => {
   await ensureSeeded();
   const settings = await SiteSettings.findOne({ key: "primary" }).lean();
   const rates = await getEffectiveRates(
@@ -29,9 +30,9 @@ router.get("/", async (_req, res) => {
     settings?.exchangeSyncIntervalHours ?? 6
   );
   res.json({ rates });
-});
+}));
 
-router.post("/", requireAdmin, async (req, res) => {
+router.post("/", requireAdmin, asyncHandler(async (req, res) => {
   const parsed = currencyActionSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({
@@ -76,6 +77,6 @@ router.post("/", requireAdmin, async (req, res) => {
   }
 
   res.json({ rates });
-});
+}));
 
 export default router;

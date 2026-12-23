@@ -2,7 +2,9 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
-const backendUrl = process.env.BACKEND_URL || "http://127.0.0.1:5000";
+const backendUrl = (
+  process.env.BACKEND_URL || "http://127.0.0.1:5000"
+).replace(/\/+$/, "");
 
 const cspHeader = [
   "default-src 'self'",

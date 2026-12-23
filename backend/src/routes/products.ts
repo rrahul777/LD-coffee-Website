@@ -5,13 +5,14 @@ import { Product } from "../models/Product.js";
 import { SiteSettings } from "../models/SiteSettings.js";
 import { computeEffectiveNprPrice, getEffectiveRates } from "../services/currency.js";
 import { getAdminFromRequest, requireAdmin } from "../middleware/auth.js";
+import { asyncHandler } from "../middleware/async-handler.js";
 import { slugify } from "../services/security.js";
 import { productSchema } from "../services/validation.js";
 import { invalidateStorefrontCache } from "../services/storefront-cache.js";
 
 const router = Router();
 
-router.get("/", async (req, res) => {
+router.get("/", asyncHandler(async (req, res) => {
   await ensureSeeded();
   const includeAll = req.query.all === "true";
   const admin = includeAll ? await getAdminFromRequest(req) : null;
@@ -34,9 +35,9 @@ router.get("/", async (req, res) => {
   }));
 
   res.json({ products: enriched, rates });
-});
+}));
 
-router.post("/", requireAdmin, async (req, res) => {
+router.post("/", requireAdmin, asyncHandler(async (req, res) => {
   const parsed = productSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({
@@ -70,9 +71,9 @@ router.post("/", requireAdmin, async (req, res) => {
       effectivePriceNpr: computeEffectiveNprPrice(created, rates),
     },
   });
-});
+}));
 
-router.put("/:id", requireAdmin, async (req, res) => {
+router.put("/:id", requireAdmin, asyncHandler(async (req, res) => {
   const id = String(req.params.id || "");
   if (!mongoose.Types.ObjectId.isValid(id)) {
     res.status(400).json({ error: "Invalid product ID." });
@@ -108,9 +109,9 @@ router.put("/:id", requireAdmin, async (req, res) => {
       effectivePriceNpr: computeEffectiveNprPrice(updated, rates),
     },
   });
-});
+}));
 
-router.delete("/:id", requireAdmin, async (req, res) => {
+router.delete("/:id", requireAdmin, asyncHandler(async (req, res) => {
   const id = String(req.params.id || "");
   if (!mongoose.Types.ObjectId.isValid(id)) {
     res.status(400).json({ error: "Invalid product ID." });
@@ -126,6 +127,6 @@ router.delete("/:id", requireAdmin, async (req, res) => {
   invalidateStorefrontCache();
 
   res.json({ ok: true, id });
-});
+}));
 
 export default router;

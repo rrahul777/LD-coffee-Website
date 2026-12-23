@@ -7,6 +7,7 @@ import { SiteSettings } from "../models/SiteSettings.js";
 import { dispatchInquiryEmails, sendAdminReplyEmail } from "../services/email.js";
 import { checkRateLimit, getClientIp } from "../services/security.js";
 import { requireAdmin } from "../middleware/auth.js";
+import { asyncHandler } from "../middleware/async-handler.js";
 
 const router = Router();
 
@@ -34,7 +35,7 @@ const updateInquirySchema = z.object({
   sendEmail: z.boolean().optional().default(false),
 });
 
-router.get("/", requireAdmin, async (req, res) => {
+router.get("/", requireAdmin, asyncHandler(async (req, res) => {
   await ensureSeeded();
   const status = typeof req.query.status === "string" ? req.query.status : undefined;
   const type = typeof req.query.type === "string" ? req.query.type : undefined;
@@ -52,9 +53,9 @@ router.get("/", requireAdmin, async (req, res) => {
       createdAt: inq.createdAt.toISOString(),
     })),
   });
-});
+}));
 
-router.post("/", async (req, res) => {
+router.post("/", asyncHandler(async (req, res) => {
   const ip = getClientIp(req);
   const limit = checkRateLimit(`inquiry:${ip}`, 10, 10 * 60 * 1000);
   if (!limit.allowed) {
@@ -106,9 +107,9 @@ router.post("/", async (req, res) => {
     autoReplySentToCustomer: emailResult.autoReplySentToCustomer,
     smtpConfigured: emailResult.smtpConfigured,
   });
-});
+}));
 
-router.patch("/:id", requireAdmin, async (req, res) => {
+router.patch("/:id", requireAdmin, asyncHandler(async (req, res) => {
   const id = String(req.params.id || "");
   if (!mongoose.Types.ObjectId.isValid(id)) {
     res.status(400).json({ error: "Invalid inquiry ID." });
@@ -176,9 +177,9 @@ router.patch("/:id", requireAdmin, async (req, res) => {
     },
     replyEmailSent,
   });
-});
+}));
 
-router.delete("/:id", requireAdmin, async (req, res) => {
+router.delete("/:id", requireAdmin, asyncHandler(async (req, res) => {
   const id = String(req.params.id || "");
   if (!mongoose.Types.ObjectId.isValid(id)) {
     res.status(400).json({ error: "Invalid inquiry ID." });
@@ -193,6 +194,6 @@ router.delete("/:id", requireAdmin, async (req, res) => {
   }
 
   res.json({ ok: true, id });
-});
+}));
 
 export default router;

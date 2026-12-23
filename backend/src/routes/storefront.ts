@@ -6,6 +6,7 @@ import { Inquiry } from "../models/Inquiry.js";
 import { computeEffectiveNprPrice, getEffectiveRates } from "../services/currency.js";
 import { isSmtpConfigured } from "../services/email.js";
 import { requireAdmin, type AuthenticatedRequest } from "../middleware/auth.js";
+import { asyncHandler } from "../middleware/async-handler.js";
 import { getCachedStorefront } from "../services/storefront-cache.js";
 
 const router = Router();
@@ -50,7 +51,7 @@ function serializeSettings(settingsDoc: Record<string, unknown> | null) {
   };
 }
 
-router.get("/storefront", async (_req, res) => {
+router.get("/storefront", asyncHandler(async (_req, res) => {
   const payload = await getCachedStorefront(async () => {
     await ensureSeeded();
     const settingsDoc = await SiteSettings.findOne({ key: "primary" }).lean();
@@ -76,9 +77,9 @@ router.get("/storefront", async (_req, res) => {
   });
 
   res.json(payload);
-});
+}));
 
-router.get("/admin-bootstrap", requireAdmin, async (req: AuthenticatedRequest, res) => {
+router.get("/admin-bootstrap", requireAdmin, asyncHandler(async (req: AuthenticatedRequest, res) => {
   await ensureSeeded();
   const settingsDoc = await SiteSettings.findOne({ key: "primary" }).lean();
   const rates = await getEffectiveRates(
@@ -107,6 +108,6 @@ router.get("/admin-bootstrap", requireAdmin, async (req: AuthenticatedRequest, r
       createdAt: inq.createdAt.toISOString(),
     })),
   });
-});
+}));
 
 export default router;

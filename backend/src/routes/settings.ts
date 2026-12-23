@@ -4,6 +4,7 @@ import { ensureSeeded } from "../services/seed.js";
 import { SiteSettings } from "../models/SiteSettings.js";
 import { isSmtpConfigured, sendSmtpTestEmail } from "../services/email.js";
 import { requireAdmin } from "../middleware/auth.js";
+import { asyncHandler } from "../middleware/async-handler.js";
 import { invalidateStorefrontCache } from "../services/storefront-cache.js";
 
 const router = Router();
@@ -43,13 +44,13 @@ const settingsUpdateSchema = z.object({
   autoRemoveBgDefault: z.boolean().optional(),
 });
 
-router.get("/", async (_req, res) => {
+router.get("/", asyncHandler(async (_req, res) => {
   await ensureSeeded();
   const settings = await SiteSettings.findOne({ key: "primary" }).lean();
   res.json({ settings, smtpConfigured: isSmtpConfigured() });
-});
+}));
 
-router.put("/", requireAdmin, async (req, res) => {
+router.put("/", requireAdmin, asyncHandler(async (req, res) => {
   const parsed = settingsUpdateSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({
@@ -67,9 +68,9 @@ router.put("/", requireAdmin, async (req, res) => {
   invalidateStorefrontCache();
 
   res.json({ settings: updated, smtpConfigured: isSmtpConfigured() });
-});
+}));
 
-router.post("/test-email", requireAdmin, async (_req, res) => {
+router.post("/test-email", requireAdmin, asyncHandler(async (_req, res) => {
   await ensureSeeded();
   const settings = await SiteSettings.findOne({ key: "primary" });
   if (!settings) {
@@ -79,6 +80,6 @@ router.post("/test-email", requireAdmin, async (_req, res) => {
 
   const result = await sendSmtpTestEmail(settings);
   res.status(result.ok ? 200 : 400).json(result);
-});
+}));
 
 export default router;

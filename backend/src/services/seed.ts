@@ -409,30 +409,30 @@ async function runSeed(): Promise<void> {
 
       if (
         prod.slug === "commercial-beans-happy-day" &&
-        (existing.weightTiers?.find((t) => t.grams === 1000)?.priceNpr !==
-          2000 ||
+        (existing.weightTiers?.length === 0 ||
           (existing.grindOptions?.length ?? 0) > 0)
       ) {
-        existing.weightTiers = prod.weightTiers;
+        if (existing.weightTiers?.length === 0) {
+          existing.weightTiers = prod.weightTiers;
+        }
         existing.grindOptions = prod.grindOptions;
         dirty = true;
       } else if (
         prod.slug === "ld-signature-commercial-coffee-brewer" &&
-        (existing.basePriceNpr !== 25000 ||
-          existing.pricePrefix === "Up to" ||
-          existing.brand !== prod.brand)
+        (existing.pricePrefix === "Up to" || existing.brand !== prod.brand)
       ) {
         existing.brand = prod.brand || "La San Marco • LD Coffee Works";
         existing.modelNumber = prod.modelNumber || "Commercial Series";
         existing.subtitle = prod.subtitle;
         existing.description = prod.description;
         existing.origin = prod.origin;
-        existing.basePriceNpr = 25000;
+        if (existing.pricePrefix === "Up to") {
+          existing.basePriceNpr = 25000;
+        }
         existing.pricePrefix = "";
         existing.priceNote = "";
         existing.badge = prod.badge;
         existing.machineSpecs = prod.machineSpecs ?? [];
-        existing.sortOrder = prod.sortOrder;
         dirty = true;
       } else if (
         prod.slug === "ld-multi-brew-3in1-espresso-machine" &&
@@ -443,21 +443,14 @@ async function runSeed(): Promise<void> {
         existing.name = prod.name;
         existing.subtitle = prod.subtitle;
         existing.origin = prod.origin;
-        existing.basePriceNpr = 35000;
+        if (existing.basePriceNpr === 48500) {
+          existing.basePriceNpr = 35000;
+        }
         existing.machineSpecs = prod.machineSpecs ?? [];
-        existing.sortOrder = prod.sortOrder;
-        dirty = true;
-      } else if (
-        prod.slug === "ldc-m01-automated-espresso-machine" &&
-        existing.sortOrder !== prod.sortOrder
-      ) {
-        existing.sortOrder = prod.sortOrder;
         dirty = true;
       } else if (
         prod.slug === "ld-barista-pro-milk-frother" &&
-        (existing.basePriceNpr === 24500 ||
-          existing.name !== prod.name ||
-          existing.sortOrder !== prod.sortOrder)
+        existing.basePriceNpr === 24500
       ) {
         existing.brand = ("brand" in prod && prod.brand) || "LD Coffee Works";
         existing.modelNumber = ("modelNumber" in prod && prod.modelNumber) || "";
@@ -471,7 +464,6 @@ async function runSeed(): Promise<void> {
           ("warrantyText" in prod && prod.warrantyText) || "";
         existing.badge = prod.badge;
         existing.basePriceNpr = 5000;
-        existing.sortOrder = prod.sortOrder;
         dirty = true;
       }
 

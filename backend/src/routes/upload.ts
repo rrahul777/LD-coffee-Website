@@ -5,6 +5,7 @@ import { SiteSettings } from "../models/SiteSettings.js";
 import { processAndStoreUploadedImage } from "../services/media.js";
 import { checkRateLimit, getClientIp } from "../services/security.js";
 import { requireAdmin } from "../middleware/auth.js";
+import { asyncHandler } from "../middleware/async-handler.js";
 import { invalidateStorefrontCache } from "../services/storefront-cache.js";
 
 const router = Router();
@@ -15,7 +16,7 @@ const upload = multer({
   limits: { fileSize: MAX_UPLOAD_BYTES },
 });
 
-router.post("/", requireAdmin, upload.single("file"), async (req, res) => {
+router.post("/", requireAdmin, upload.single("file"), asyncHandler(async (req, res) => {
   const ip = getClientIp(req);
   const limit = checkRateLimit(`upload:${ip}`, 30, 60 * 1000);
   if (!limit.allowed) {
@@ -82,6 +83,6 @@ router.post("/", requireAdmin, upload.single("file"), async (req, res) => {
         err instanceof Error ? err.message : "Failed to process uploaded image.",
     });
   }
-});
+}));
 
 export default router;

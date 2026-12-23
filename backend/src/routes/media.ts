@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { Router } from "express";
 import { UPLOADS_ROOT } from "../services/media.js";
+import { asyncHandler } from "../middleware/async-handler.js";
 
 const router = Router();
 
@@ -14,14 +15,20 @@ const MIME_BY_EXT: Record<string, string> = {
   ".gif": "image/gif",
 };
 
-router.get("*", async (req, res) => {
+router.get("*", asyncHandler(async (req, res) => {
   const rawParts = req.path.split("/").filter(Boolean);
   if (rawParts.length === 0) {
     res.status(404).json({ error: "Not found" });
     return;
   }
 
-  const safeParts = rawParts.map((part) => path.basename(decodeURIComponent(part)));
+  let safeParts: string[];
+  try {
+    safeParts = rawParts.map((part) => path.basename(decodeURIComponent(part)));
+  } catch {
+    res.status(400).json({ error: "Invalid media path" });
+    return;
+  }
   const resolved = path.resolve(UPLOADS_ROOT, ...safeParts);
   const rootWithSep = path.resolve(UPLOADS_ROOT) + path.sep;
   if (!resolved.startsWith(rootWithSep)) {
@@ -47,6 +54,6 @@ router.get("*", async (req, res) => {
   } catch {
     res.status(404).json({ error: "Media file not found" });
   }
-});
+}));
 
 export default router;

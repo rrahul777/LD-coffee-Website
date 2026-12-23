@@ -2,5 +2,6 @@
   "watch": ["src"],
   "ext": "ts,json",
   "ignore": ["src/**/*.test.ts", "dist", "uploads"],
+  "delay": 300,
   "exec": "tsx src/index.ts"
 }

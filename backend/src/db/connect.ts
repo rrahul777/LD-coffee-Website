@@ -6,8 +6,15 @@ let cachedConn: typeof mongoose | null = null;
 let pendingPromise: Promise<typeof mongoose> | null = null;
 
 export async function connectDB(): Promise<typeof mongoose> {
-  if (cachedConn) {
+  if (cachedConn && mongoose.connection.readyState === 1) {
     return cachedConn;
+  }
+  if (
+    mongoose.connection.readyState === 0 ||
+    mongoose.connection.readyState === 3
+  ) {
+    cachedConn = null;
+    pendingPromise = null;
   }
 
   // On some Windows networks Node c-ares defaults to 127.0.0.1 for SRV queries; ensure reliable public DNS fallback for Atlas SRV

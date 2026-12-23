@@ -105,12 +105,18 @@ export function AdminDashboardClient({
 
   async function handleDeleteProduct(id: string) {
     if (!confirm("Delete this product permanently?")) return;
-    const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setProducts((prev) => prev.filter((p) => p._id !== id));
-      notify("Product deleted.");
-    } else {
-      setErrorMsg("Failed to delete product.");
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setProducts((prev) => prev.filter((p) => p._id !== id));
+        notify("Product deleted.");
+      } else {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        setErrorMsg(json.error || "Failed to delete product.");
+      }
+    } catch {
+      setErrorMsg("Network error deleting product.");
     }
   }
 
@@ -238,17 +244,27 @@ export function AdminDashboardClient({
     id: string,
     status: "new" | "in-progress" | "resolved"
   ) {
-    const res = await fetch(`/api/inquiries/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    const json = (await res.json()) as { inquiry?: InquiryDTO };
-    if (res.ok && json.inquiry) {
-      setInquiries((prev) =>
-        prev.map((item) => (item._id === id ? json.inquiry! : item))
-      );
-      notify(`Inquiry marked as ${status}.`);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/inquiries/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        inquiry?: InquiryDTO;
+        error?: string;
+      };
+      if (res.ok && json.inquiry) {
+        setInquiries((prev) =>
+          prev.map((item) => (item._id === id ? json.inquiry! : item))
+        );
+        notify(`Inquiry marked as ${status}.`);
+      } else {
+        setErrorMsg(json.error || "Failed to update inquiry status.");
+      }
+    } catch {
+      setErrorMsg("Network error updating inquiry status.");
     }
   }
 
@@ -256,6 +272,7 @@ export function AdminDashboardClient({
     e.preventDefault();
     if (!replyTarget || !replyText.trim()) return;
     setSendingReply(true);
+    setErrorMsg(null);
     try {
       const res = await fetch(`/api/inquiries/${replyTarget._id}`, {
         method: "PATCH",
@@ -266,9 +283,10 @@ export function AdminDashboardClient({
           status: "resolved",
         }),
       });
-      const json = (await res.json()) as {
+      const json = (await res.json().catch(() => ({}))) as {
         inquiry?: InquiryDTO;
         replyEmailSent?: boolean;
+        error?: string;
       };
       if (res.ok && json.inquiry) {
         setInquiries((prev) =>
@@ -283,7 +301,11 @@ export function AdminDashboardClient({
             ? "Branded reply email sent to customer & marked resolved."
             : "Reply saved & branded HTML email generated (SMTP not set locally)."
         );
+      } else {
+        setErrorMsg(json.error || "Failed to send inquiry reply.");
       }
+    } catch {
+      setErrorMsg("Network error sending inquiry reply.");
     } finally {
       setSendingReply(false);
     }
@@ -291,10 +313,18 @@ export function AdminDashboardClient({
 
   async function handleDeleteInquiry(id: string) {
     if (!confirm("Delete this inquiry record?")) return;
-    const res = await fetch(`/api/inquiries/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setInquiries((prev) => prev.filter((i) => i._id !== id));
-      notify("Inquiry removed.");
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/inquiries/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setInquiries((prev) => prev.filter((i) => i._id !== id));
+        notify("Inquiry removed.");
+      } else {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        setErrorMsg(json.error || "Failed to delete inquiry.");
+      }
+    } catch {
+      setErrorMsg("Network error deleting inquiry.");
     }
   }
 

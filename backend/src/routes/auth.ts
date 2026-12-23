@@ -13,6 +13,7 @@ import {
   verifyCaptchaChallenge,
 } from "../services/security.js";
 import { requireAdmin, type AuthenticatedRequest } from "../middleware/auth.js";
+import { asyncHandler } from "../middleware/async-handler.js";
 
 const router = Router();
 
@@ -43,7 +44,7 @@ router.get("/captcha", (req, res) => {
   });
 });
 
-router.post("/login", async (req, res) => {
+router.post("/login", asyncHandler(async (req, res) => {
   const ip = getClientIp(req);
   const limit = checkRateLimit(`login:${ip}`, 15, 15 * 60 * 1000);
   if (!limit.allowed) {
@@ -112,7 +113,7 @@ router.post("/login", async (req, res) => {
       role: admin.role,
     },
   });
-});
+}));
 
 router.post("/logout", (_req, res) => {
   res.cookie(ADMIN_COOKIE_NAME, "", {
