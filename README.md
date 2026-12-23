@@ -48,3 +48,5 @@ For production builds:
 npm run build
 npm run start
 ```
+<img width="1903" height="975" alt="image" src="https://github.com/user-attachments/assets/45f4f7c2-db61-46a0-bf90-b9d023f603a0" />
+
